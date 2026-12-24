@@ -1,7 +1,7 @@
 {
   "name": "ai-capabilities-index",
   "title": "Epoch Capabilities Index: AI Model Scores",
-  "description": "The best AI model's score rose 20 points in 2026, after 16 in 2025. One score for each of 290 AI models since 2023, worked out by Epoch AI from dozens of tests, with release dates, ranges and makers.",
+  "description": "The best AI model's score rose 18 points in 2024, 16 in 2025 and 20 in 2026. One score for each of about 290 AI models since 2023, worked out by Epoch AI from dozens of tests.",
   "status": "monitored",
   "keywords": [
     "AI capabilities index",
