@@ -1,0 +1,268 @@
+{
+  "name": "ai-capabilities-index",
+  "title": "Epoch Capabilities Index: AI Model Scores",
+  "description": "The best AI model's score rose 20 points in 2026, after 16 in 2025. One score for each of 290 AI models since 2023, worked out by Epoch AI from dozens of tests, with release dates, ranges and makers.",
+  "status": "monitored",
+  "keywords": [
+    "AI capabilities index",
+    "AI model scores",
+    "ECI scores",
+    "AI progress data",
+    "LLM benchmark comparison",
+    "best AI model",
+    "Epoch AI"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0. Credit Epoch AI, 'Epoch Capabilities Index', https://epoch.ai/eci",
+      "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Epoch AI, ECI model scores (CSV)",
+      "path": "https://epoch.ai/data/eci_scores.csv"
+    },
+    {
+      "title": "Epoch AI, Epoch Capabilities Index",
+      "path": "https://epoch.ai/eci"
+    },
+    {
+      "title": "Epoch AI, how the index is calculated",
+      "path": "https://epoch.ai/data/eci-documentation/methodology"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "weekly",
+    "maxLagDays": 90,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "scores": {
+          "key": "model",
+          "dateField": "release_date",
+          "minRows": 280,
+          "maxKeyLoss": 0.1
+        },
+        "record-holders": {
+          "minRows": 15,
+          "minRatio": 0.5
+        }
+      }
+    }
+  },
+  "resources": [
+    {
+      "path": "data/scores.csv",
+      "name": "scores",
+      "title": "Score of each AI model",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "model",
+            "type": "string",
+            "description": "AI model, as Epoch AI names it"
+          },
+          {
+            "name": "release_date",
+            "type": "date",
+            "description": "Release date Epoch AI records for the model"
+          },
+          {
+            "name": "score",
+            "type": "number",
+            "description": "Epoch Capabilities Index score. The scale is fixed by setting Claude 3.5 Sonnet at 130 and GPT-5 at 150; only gaps between models mean anything"
+          },
+          {
+            "name": "score_low",
+            "type": "number",
+            "description": "Low end of Epoch's 90% range. Blank for the two models that fix the scale"
+          },
+          {
+            "name": "score_high",
+            "type": "number",
+            "description": "High end of Epoch's 90% range. Blank for the two models that fix the scale"
+          },
+          {
+            "name": "organization",
+            "type": "string",
+            "description": "Developer. Blank where Epoch gives none"
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country of the developer. Blank where Epoch gives none"
+          },
+          {
+            "name": "accessibility",
+            "type": "string",
+            "description": "How the public can use the model, for example API access or open weights. Blank where Epoch says unknown"
+          }
+        ],
+        "primaryKey": [
+          "model"
+        ]
+      }
+    },
+    {
+      "path": "data/record-holders.csv",
+      "name": "record-holders",
+      "title": "Models that set a new high score",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "release_date",
+            "type": "date",
+            "description": "Release date of the model"
+          },
+          {
+            "name": "model",
+            "type": "string",
+            "description": "Model that scored higher than every earlier one in this table"
+          },
+          {
+            "name": "organization",
+            "type": "string",
+            "description": "Developer"
+          },
+          {
+            "name": "score",
+            "type": "number",
+            "description": "Epoch Capabilities Index score"
+          },
+          {
+            "name": "gain",
+            "type": "number",
+            "description": "Points above the previous record. Blank for the first"
+          }
+        ],
+        "primaryKey": [
+          "release_date"
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "scores-over-time",
+      "title": "The best AI score rose 16 points in 2025 and 20 in 2026",
+      "description": "Each dot is an AI model, placed by release date and Epoch Capabilities Index score. The line follows the highest score so far. Models below 90 are left out.",
+      "resources": [
+        "scores"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 360,
+        "transform": [
+          {
+            "calculate": "toDate(datum.release_date)",
+            "as": "d"
+          },
+          {
+            "calculate": "toNumber(datum.score)",
+            "as": "v"
+          },
+          {
+            "filter": "datum.v >= 90"
+          },
+          {
+            "window": [
+              {
+                "op": "max",
+                "field": "v",
+                "as": "best"
+              }
+            ],
+            "sort": [
+              {
+                "field": "d",
+                "order": "ascending"
+              }
+            ],
+            "frame": [
+              null,
+              0
+            ]
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "point",
+              "filled": true,
+              "size": 28,
+              "opacity": 0.55,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "scale": {
+                  "zero": false
+                },
+                "axis": {
+                  "title": "Score (Epoch Capabilities Index)"
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "model",
+                  "title": "Model"
+                },
+                {
+                  "field": "organization",
+                  "title": "Maker"
+                },
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Released",
+                  "format": "%d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Score",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "line",
+              "interpolate": "step-after",
+              "strokeWidth": 2.2,
+              "color": "#111827"
+            },
+            "encoding": {
+              "y": {
+                "field": "best",
+                "type": "quantitative"
+              }
+            }
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "d",
+            "type": "temporal",
+            "axis": {
+              "title": null,
+              "format": "%Y",
+              "tickCount": "year"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

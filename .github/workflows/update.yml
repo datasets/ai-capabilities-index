@@ -1,0 +1,30 @@
+# Downloads Epoch AI's CSV once a week, rebuilds data/, and commits only if the data changed.
+name: update
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and build
+        run: python3 scripts/build.py --fetch
+      - uses: datasets/datapressr/.github/actions/data-gate@main
+      - name: Commit if the data changed
+        run: |
+          if git diff --quiet -- data/; then
+            echo "Data unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ archive/
+          git commit -m "Update from Epoch AI"
+          git push
